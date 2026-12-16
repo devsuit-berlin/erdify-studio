@@ -32,7 +32,7 @@ it usually differs per developer and in CI. Studio therefore doesn't use it:
 
 `target/` is usually not committed, so run `dbt parse` (or `dbt docs generate`, for all
 columns and types) before `erdify-studio check` in CI. The exported SVGs show the
-columns, so write them and check them with the same of the two commands.
+columns, so use the same one of these commands before `export` and before `check`.
 
 Relative `layout` and `export_dir` paths resolve from the folder of `pyproject.toml`
 (without a `pyproject.toml`, from the working directory). An unknown key in
