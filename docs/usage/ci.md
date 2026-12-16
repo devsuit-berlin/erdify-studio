@@ -60,7 +60,7 @@ trigger pre-commit hooks, so also run `erdify-studio check` (or
 
 Studio reads a dbt project from `target/manifest.json` (see
 [Configuration](../configuration.md#dbt-projects)), which usually isn't committed. So
-let dbt write it first; in GitHub Actions, as the last steps of the job above:
+let dbt write it first. In GitHub Actions, replace the last two steps of the job above:
 
 ```yaml
       - run: pip install erdify-studio dbt-postgres   # your dbt adapter
@@ -74,11 +74,17 @@ The profile's schema doesn't matter, unless you set `group_by = "schema"`.
 
 With `export_dir` set, use a `target/catalog.json` both where you export and in CI, or
 in neither: `dbt docs generate` writes it, studio takes columns and types from it, and
-the SVGs show them. The job above has none. `dbt parse` doesn't delete an old one on
-your machine, so delete it yourself before you export or Save.
+the SVGs show them.
+
+- **Without a catalog**, as in the job above, only the columns described in the project's
+  YAML are drawn. `dbt parse` doesn't delete an old catalog on your machine, so delete it
+  yourself before you export or Save.
+- **With a catalog**, for all columns: run `dbt docs generate` instead of `dbt parse`, on
+  your machine and in CI. It needs a working connection and the tables already built.
 
 The `erdify-studio-check` hook can't run dbt: it would check a manifest that is missing
-or older than your models. For pre-commit, use a local hook that runs both, with dbt and
+or older than your models, and by default it doesn't run when only a `.yml` file
+changes. For pre-commit, use a local hook that runs both. It needs `sh`, and dbt and
 erdify-studio installed in the active environment:
 
 ```yaml
@@ -92,3 +98,5 @@ repos:
         pass_filenames: false
         files: ^(models|seeds|snapshots)/|(^|/)(erdify-layout\.json|pyproject\.toml|dbt_project\.yml)$
 ```
+
+Adjust `files` if your dbt project is in a subfolder or sets other `model-paths`.
