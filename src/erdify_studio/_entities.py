@@ -17,8 +17,12 @@ _RESERVED = (OVERVIEW, DEFAULT_GROUP)
 def entity_key(entity: EntityInfo) -> str:
     """Return the layout key of ``entity``: ``schema.table``, or ``table`` without a schema.
 
-    The key is the table, not the class, so a renamed class keeps its position.
+    The key is the table, not the class, so a renamed class keeps its position. A dbt
+    table is keyed by erdify's name for it (``dim_customer``, ``raw.customers``): its
+    schema comes from the dbt target, so it differs per developer and in CI.
     """
+    if _is_dbt(entity):
+        return entity.name
     if entity.schema:
         return f"{entity.schema}.{entity.table_name}"
     return entity.table_name
@@ -71,8 +75,9 @@ def entity_groups(entities: Mapping[str, EntityInfo], group_by: GroupBy) -> dict
     """Map every entity name to the group diagram it belongs to.
 
     ``auto`` decides per entity: its schema, else its Django app, else its module.
-    An entity without a value goes to ``DEFAULT_GROUP``. ``none`` gives no groups
-    (an empty mapping): the overview is the only diagram.
+    A dbt table's schema doesn't count there (see ``entity_key``). An entity without
+    a value goes to ``DEFAULT_GROUP``. ``none`` gives no groups (an empty mapping):
+    the overview is the only diagram.
 
     Raises:
         LayoutError: A group value is a reserved diagram name.
@@ -98,4 +103,10 @@ def _group_value(entity: EntityInfo, group_by: GroupBy) -> str | None:
         return entity.app
     if group_by == "module":
         return entity.module
+    if _is_dbt(entity):
+        return None  # its schema differs per developer, and it has no app or module
     return entity.schema or entity.app or entity.module
+
+
+def _is_dbt(entity: EntityInfo) -> bool:
+    return entity.source == "dbt"

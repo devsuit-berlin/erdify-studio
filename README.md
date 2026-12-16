@@ -15,7 +15,7 @@
 > 🎨 Arrange your [erdify](https://github.com/devsuit-berlin/erdify) ERDs by drag and drop, commit the layout, and keep it in sync in CI!
 
 **erdify** generates ERDs from your code (SQLModel, SQLAlchemy, Django, Pydantic,
-dataclasses, SQL DDL), always auto-laid-out. **erdify-studio** adds a hand-made layout
+dataclasses, SQL DDL, dbt), always auto-laid-out. **erdify-studio** adds a hand-made layout
 that survives schema changes and is shared through git: `erdify-studio check` keeps it in
 sync with your models, the same way `erdify --check` keeps a committed diagram in sync.
 No Node, no database, no browser engine needed.
@@ -35,7 +35,7 @@ No Node, no database, no browser engine needed.
 
 - 🖱️ **Drag & Drop Canvas** - Arrange the diagrams in your browser; the edges follow, Ctrl/⌘+S saves, Download SVG grabs the diagram on screen
 - 🗂️ **Group Diagrams** - An overview plus one diagram per schema, Django app or module, linked by foreign boxes
-- 💾 **Layout in Git** - One JSON file next to your code, keyed by `schema.table`, so renaming a class keeps its position
+- 💾 **Layout in Git** - One JSON file next to your code, keyed by `schema.table` (dbt: the model name, whatever the target's schema), so renaming a class keeps its position
 - ✅ **Drift Check** - `erdify-studio check` fails CI/pre-commit when a table has no position or the layout holds stale entries
 - 📍 **Auto-Place** - `place --auto` puts new tables next to related ones and never moves a placed box
 - 🖼️ **SVG Export** - Byte-identical SVGs per diagram for your README and docs; `check` flags stale ones
@@ -96,7 +96,7 @@ header = "#192346"
 
 ```mermaid
 flowchart LR
-    models["Your models<br/>SQLModel · SQLAlchemy · Django<br/>Pydantic · dataclasses · SQL"] -->|erdify| canvas["erdify-studio<br/>canvas"]
+    models["Your models<br/>SQLModel · SQLAlchemy · Django<br/>Pydantic · dataclasses · SQL · dbt"] -->|erdify| canvas["erdify-studio<br/>canvas"]
     canvas -->|Save| layout[("erdify-layout.json")]
     canvas -->|Save / export| svgs["SVGs in export_dir"]
     models --> check{{"erdify-studio check<br/>CI · pre-commit"}}

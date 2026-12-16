@@ -4,8 +4,8 @@ Arrange your [erdify](https://erdify.devsuit.io/) ERDs by drag and drop, commit 
 layout to your repo and check in CI that it stays up to date.
 
 erdify generates ERDs from your code (SQLModel, SQLAlchemy, Django, Pydantic,
-dataclasses, SQL DDL), always auto-laid-out. erdify-studio adds a hand-made layout that
-survives schema changes and is shared through git — the same way `erdify --check`
+dataclasses, SQL DDL, dbt), always auto-laid-out. erdify-studio adds a hand-made layout
+that survives schema changes and is shared through git — the same way `erdify --check`
 keeps a committed diagram in sync with the models.
 
 ![An overview diagram exported by erdify-studio](assets/example-overview.svg)

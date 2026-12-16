@@ -16,7 +16,7 @@ from erdify_studio import __version__, _server
 from erdify_studio._check import Problem, check_project
 from erdify_studio._config import StudioConfig, load_config
 from erdify_studio._diagrams import build_diagrams
-from erdify_studio._errors import StudioError
+from erdify_studio._errors import ProjectError, StudioError
 from erdify_studio._export import OutOfDateLayoutError, check_exports, export_project
 from erdify_studio._place import place_project
 
@@ -165,7 +165,13 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _load(path: Path) -> tuple[erdify.Project, StudioConfig]:
     # strict: a file erdify cannot parse would otherwise drop its tables, and their
     # positions would read as stale entries that `place --auto` deletes.
-    project = erdify.load_project(path, strict=True)
+    try:
+        project = erdify.load_project(path, strict=True)
+    except ValueError as e:
+        # Documented for a .json input that isn't a dbt manifest; elsewhere it is a bug.
+        if path.suffix.lower() != ".json":
+            raise
+        raise ProjectError(str(e)) from e
     return project, load_config(project.settings.pyproject)
 
 

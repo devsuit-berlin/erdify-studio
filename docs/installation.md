@@ -17,5 +17,7 @@ erdify-studio needs Python 3.11 or newer and depends on
 it. The browser canvas is built into the wheel, so no Node is needed.
 `erdify-studio --version` prints both versions.
 
+[dbt projects](configuration.md#dbt-projects) need erdify 1.10 or newer.
+
 Source checkout (contributors): see
 [CONTRIBUTING.md](https://github.com/devsuit-berlin/erdify-studio/blob/main/CONTRIBUTING.md).

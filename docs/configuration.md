@@ -18,6 +18,22 @@ classes of one table) are keyed by erdify's entity name instead, e.g.
 `billing.models.Address`; when such a namesake appears later, the first one's key changes
 once. Enums are keyed `enum:<name>`.
 
+### dbt projects
+
+With erdify 1.10 or newer, studio opens a dbt project by its manifest, e.g.
+`erdify-studio target/manifest.json`. A dbt table's schema comes from the dbt target, so
+it usually differs per developer and in CI. Studio therefore doesn't use it:
+
+- Entities are keyed and titled by erdify's entity name: `dim_customer`,
+  `dim_customer.v2` for a versioned model, `raw.customers` for a source.
+- `group_by = "auto"` puts every dbt table in the `_default` group; `"none"` leaves only
+  the overview. An explicit `group_by = "schema"` still groups by schema, so its group
+  diagrams only fit manifests written with the same `dbt --target`.
+
+`target/` is usually not committed, so run `dbt parse` (or `dbt docs generate`, for all
+columns and types) before `erdify-studio check` in CI. The exported SVGs show the
+columns, so use the same one of these commands before `export` and before `check`.
+
 Relative `layout` and `export_dir` paths resolve from the folder of `pyproject.toml`
 (without a `pyproject.toml`, from the working directory). An unknown key in
 `[tool.erdify-studio]` is logged as a warning and ignored; a value of the wrong type, or
