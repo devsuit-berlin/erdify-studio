@@ -1,4 +1,4 @@
-"""dbt manifests (erdify 1.10): layouts that don't depend on a developer's schema."""
+"""dbt manifests (erdify 1.10): layouts that don't depend on a developer's schema, errors."""
 
 import json
 import shutil
@@ -8,7 +8,7 @@ from typing import Any
 import erdify
 import pytest
 
-from erdify_studio import DEFAULT_GROUP, entity_groups, entity_keys
+from erdify_studio import DEFAULT_GROUP, _server, entity_groups, entity_keys
 from erdify_studio._export import build_studio
 from erdify_studio.cli import _load, main
 
@@ -127,3 +127,71 @@ def test_box_titles_are_erdifys_entity_names(tmp_path: Path) -> None:
     assert main(["place", "--auto", str(manifest)]) == 0
     boxes = build_studio(*_load(manifest), shown_path="erdify-layout.json")["boxes"]
     assert {box["title"] for box in boxes.values()} == KEYS
+
+
+# --- unreadable manifests -----------------------------------------------------------
+
+
+@pytest.fixture
+def built_frontend(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    static = tmp_path / "static"
+    static.mkdir()
+    (static / "index.html").write_text("<!doctype html>")
+    monkeypatch.setattr(_server, "STATIC_DIR", static)
+
+
+@pytest.mark.usefixtures("built_frontend")
+@pytest.mark.parametrize("content", ["{}", "", '{"metadata": '], ids=["other", "empty", "cut"])
+@pytest.mark.parametrize(
+    "command", [["check"], ["place", "--auto"], ["export"], ["open", "--no-browser"]]
+)
+def test_a_json_file_that_is_no_manifest_exits_2_with_one_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], command: list[str], content: str
+) -> None:
+    bad = tmp_path / "bad.JSON"
+    bad.write_text(content)
+    assert main([*command, str(bad)]) == 2
+    (line,) = capsys.readouterr().err.splitlines()
+    assert line.startswith("erdify-studio: error: ")
+    assert "bad.JSON is not a dbt manifest" in line
+
+
+def test_a_manifest_that_becomes_unreadable_keeps_the_last_good_state(tmp_path: Path) -> None:
+    manifest = _project(tmp_path)
+    server = _server.start_server(lambda: _load(manifest), display=str, min_interval=3600)
+    try:
+        good = server.snapshot()
+        manifest.write_text('{"metadata": ')
+        server.refresh()
+        broken = server.snapshot()
+        assert broken.error is not None
+        assert "manifest.json is not a dbt manifest" in broken.error
+        assert (broken.project, broken.fingerprint) == (good.project, good.fingerprint)
+        manifest.write_text(_manifest("analytics"))
+        server.refresh()
+        assert server.snapshot().error is None
+    finally:
+        server.server_close()
+
+
+def _bug(*args: object, **kwargs: object) -> None:
+    raise ValueError("boom")
+
+
+@pytest.mark.parametrize(
+    "target", ["erdify.load_project", "erdify_studio.cli.check_project"], ids=["erdify", "studio"]
+)
+def test_another_value_error_is_still_an_internal_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    target: str,
+) -> None:
+    """Only a ``.json`` input has a documented ``ValueError``; the rest are bugs."""
+    manifest = _project(tmp_path)
+    monkeypatch.setattr(target, _bug)
+    path = tmp_path if target == "erdify.load_project" else manifest
+    assert main(["check", str(path)]) == 2
+    err = capsys.readouterr().err
+    assert "Traceback" in err
+    assert "internal error" in err
