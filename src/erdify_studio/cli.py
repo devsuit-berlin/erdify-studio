@@ -162,16 +162,35 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_ERROR
 
 
-def _load(path: Path) -> tuple[erdify.Project, StudioConfig]:
+class _Messages:
+    """Prints erdify's notes and warnings to stderr, each one once while it lasts.
+
+    The canvas loads the project again about every second: a message the previous load
+    had too isn't repeated, one that goes away and comes back is printed again. A load
+    erdify fails never gets here, so it leaves the memory as it was.
+    """
+
+    def __init__(self) -> None:
+        self._previous: frozenset[str] = frozenset()
+
+    def show(self, messages: Sequence[str]) -> None:
+        """Print those of ``messages``, all of one load, that the last load didn't have."""
+        for message in dict.fromkeys(messages):
+            if message not in self._previous:
+                print(message, file=sys.stderr)
+        self._previous = frozenset(messages)
+
+
+def _load(path: Path, messages: _Messages | None = None) -> tuple[erdify.Project, StudioConfig]:
+    """Load the project and its studio settings; ``messages`` is shared between reloads."""
     # strict: a file erdify cannot parse would otherwise drop its tables, and their
     # positions would read as stale entries that `place --auto` deletes.
     try:
-        project = erdify.load_project(path, strict=True)
-    except ValueError as e:
-        # Documented for a .json input that isn't a dbt manifest; elsewhere it is a bug.
-        if path.suffix.lower() != ".json":
-            raise
+        project = erdify.load_project(path, strict=True, quiet=True)
+    except erdify.DbtManifestError as e:
         raise ProjectError(str(e)) from e
+    # Before the studio config is read: an error there must not hide them.
+    (messages or _Messages()).show(project.messages)
     return project, load_config(project.settings.pyproject)
 
 
@@ -249,7 +268,8 @@ def _open(path: Path, *, port: int, browser: bool) -> int:
         )
         return EXIT_ERROR
     # The server's first load is the only one at startup, so config warnings appear once.
-    server = _server.start_server(lambda: _load(path), port=port, display=_display)
+    messages = _Messages()
+    server = _server.start_server(lambda: _load(path, messages), port=port, display=_display)
     try:
         # Fail before serving, like `check`: no entities, an unreadable layout file.
         snapshot = server.snapshot()
