@@ -26,6 +26,8 @@ twice gives the same bytes.
 - A group diagram also holds the positions of its **foreign boxes** (entities of other
   groups connected to it), so each diagram has its own arrangement.
 - Keys: `schema.table` (or `table`), `enum:<name>` for enums; see
-  [Configuration](configuration.md) for entities that share a table name.
+  [Configuration](configuration.md) for entities that share a table name. Tables of a
+  [dbt project](configuration.md#dbt-projects) are keyed by erdify's name, without the
+  schema: `dim_customer`, `raw.customers`.
 - A layout file that isn't valid (e.g. with git conflict markers) is never
   overwritten: `check`, `place --auto` and the canvas report it until it is fixed.

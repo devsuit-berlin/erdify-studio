@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- dbt projects (`erdify-studio target/manifest.json`, erdify 1.10 or newer): layout keys
+  and box titles are erdify's entity names (`dim_customer`, `raw.customers`), and
+  `group_by = "auto"` no longer groups dbt tables by schema. The same layout and SVGs
+  now fit every developer's dbt target and CI. A dbt layout saved with 0.2.1 has to be
+  placed anew once (`place --auto`); other projects keep their keys (#92).
+
 ## [0.2.1] - 2026-11-24
 
 ### Changed
