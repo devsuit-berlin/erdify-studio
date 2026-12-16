@@ -414,11 +414,11 @@ wheels = [
 
 [[package]]
 name = "erdify"
-version = "1.9.0"
+version = "1.10.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e5/57/e37a1257d3425686bae821cb0c929894f47e310263be1d282e1fea6a76ce/erdify-1.9.0.tar.gz", hash = "sha256:a3b7a77e12377f54afb02c26c8f7fa8c02fa33cde8c139cf97e8c4b3f992c325", size = 122084, upload-time = "2026-11-20T16:35:26.312Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/98/7a/46f07459a2e3f308cf16fc97d46dbb5f8845b54a5c608ce0fe37eaff2730/erdify-1.10.0.tar.gz", hash = "sha256:af3bb3ce7755809432fa436f3cd339f09de6ccfa55decf244da6be46e903d5a4", size = 134138, upload-time = "2026-12-16T11:24:14.693Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/66/64/5cd5400437647e13806930bcc72612b71beb9712796f95f0791809b96e8c/erdify-1.9.0-py3-none-any.whl", hash = "sha256:bde3c30fc1237f1b331e9bd5749a42bd18d4ba353cb517c09d4ce94284ee850b", size = 135442, upload-time = "2026-11-20T16:35:25.069Z" },
+    { url = "https://files.pythonhosted.org/packages/56/90/b5128aa569303be7c7c85612840145b2a19264703f03074a375437da232e/erdify-1.10.0-py3-none-any.whl", hash = "sha256:e41ed80735872511c0bfe99ebe980f75e44efb9c4fc8cf8e483cd656fbb1f83e", size = 148243, upload-time = "2026-12-16T11:24:13.356Z" },
 ]
 
 [package.optional-dependencies]
@@ -463,7 +463,7 @@ provides-extras = ["sql"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "erdify", extras = ["sql"], specifier = ">=1.9.0,<2" },
+    { name = "erdify", extras = ["sql"], specifier = ">=1.10.0,<2" },
     { name = "mypy", specifier = ">=2.4" },
     { name = "poethepoet", specifier = ">=0.49.0" },
     { name = "pytest", specifier = ">=9.2.0" },
