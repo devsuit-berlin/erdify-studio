@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- erdify 1.11 or newer is required (was 1.9) (#99, #100).
+- While the canvas is open, erdify's notes and warnings are printed when they are new,
+  not again on every reload (#99).
 - Docs: how to check a dbt project in CI and with pre-commit, and why a leftover
   `target/catalog.json` makes exported SVGs differ (#97).
 

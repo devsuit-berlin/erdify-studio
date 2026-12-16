@@ -31,6 +31,8 @@ erdify's own, with crow's-foot ends.
   removed ones disappear (and leave the layout file on the next Save), boxes whose
   columns change keep their position. Unsaved drags are never lost. While a model file
   can't be loaded (half-typed), studio keeps the last good diagram and says why.
+  erdify's notes and warnings appear in the terminal when they are new, not on every
+  reload.
 - If the layout file changes on disk (a `git checkout`, another tab), studio says so;
   Save then refuses instead of overwriting it: reload the page.
 - Closing the tab with unsaved changes asks first.

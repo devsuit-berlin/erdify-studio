@@ -20,7 +20,7 @@ once. Enums are keyed `enum:<name>`.
 
 ### dbt projects
 
-With erdify 1.10 or newer, studio opens a dbt project by its manifest, e.g.
+Studio opens a dbt project by its manifest, e.g.
 `erdify-studio target/manifest.json`. A dbt table's schema comes from the dbt target, so
 it usually differs per developer and in CI. Studio therefore doesn't use it:
 

@@ -414,11 +414,11 @@ wheels = [
 
 [[package]]
 name = "erdify"
-version = "1.10.0"
+version = "1.11.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/98/7a/46f07459a2e3f308cf16fc97d46dbb5f8845b54a5c608ce0fe37eaff2730/erdify-1.10.0.tar.gz", hash = "sha256:af3bb3ce7755809432fa436f3cd339f09de6ccfa55decf244da6be46e903d5a4", size = 134138, upload-time = "2026-12-16T11:24:14.693Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c9/31/efc2875abacab9940b386ab21018c3067e1a58387dea733143fbf4bc0cee/erdify-1.11.0.tar.gz", hash = "sha256:ba3436cead7041733e3a173b30396447ddf958f72a0a908b1837fe9e97bcf0f9", size = 135562, upload-time = "2026-12-16T12:50:48.95Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/56/90/b5128aa569303be7c7c85612840145b2a19264703f03074a375437da232e/erdify-1.10.0-py3-none-any.whl", hash = "sha256:e41ed80735872511c0bfe99ebe980f75e44efb9c4fc8cf8e483cd656fbb1f83e", size = 148243, upload-time = "2026-12-16T11:24:13.356Z" },
+    { url = "https://files.pythonhosted.org/packages/03/95/7818307844e6f178b16a05d866be7669fb257a9106bb0e777f0278f2c43e/erdify-1.11.0-py3-none-any.whl", hash = "sha256:f1fcc17cde32cc5ec483eac28dfaacf61771305aee1487faee959700b585d730", size = 149917, upload-time = "2026-12-16T12:50:47.977Z" },
 ]
 
 [package.optional-dependencies]
@@ -456,14 +456,14 @@ hooks = [
 
 [package.metadata]
 requires-dist = [
-    { name = "erdify", specifier = ">=1.9.0,<2" },
-    { name = "erdify", extras = ["sql"], marker = "extra == 'sql'", specifier = ">=1.9.0,<2" },
+    { name = "erdify", specifier = ">=1.11.0,<2" },
+    { name = "erdify", extras = ["sql"], marker = "extra == 'sql'", specifier = ">=1.11.0,<2" },
 ]
 provides-extras = ["sql"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "erdify", extras = ["sql"], specifier = ">=1.10.0,<2" },
+    { name = "erdify", extras = ["sql"], specifier = ">=1.11.0,<2" },
     { name = "mypy", specifier = ">=2.4" },
     { name = "poethepoet", specifier = ">=0.49.0" },
     { name = "pytest", specifier = ">=9.2.0" },

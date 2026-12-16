@@ -1,4 +1,4 @@
-"""dbt manifests (erdify 1.10): layouts that don't depend on a developer's schema, errors."""
+"""dbt manifests: layouts that don't depend on a developer's schema, errors."""
 
 import json
 import shutil
@@ -187,11 +187,10 @@ def test_another_value_error_is_still_an_internal_error(
     capsys: pytest.CaptureFixture[str],
     target: str,
 ) -> None:
-    """Only a ``.json`` input has a documented ``ValueError``; the rest are bugs."""
+    """Only ``DbtManifestError`` is the user's; any other ``ValueError`` is a bug."""
     manifest = _project(tmp_path)
     monkeypatch.setattr(target, _bug)
-    path = tmp_path if target == "erdify.load_project" else manifest
-    assert main(["check", str(path)]) == 2
+    assert main(["check", str(manifest)]) == 2
     err = capsys.readouterr().err
     assert "Traceback" in err
     assert "internal error" in err
