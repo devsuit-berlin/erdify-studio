@@ -55,3 +55,40 @@ The hook runs when a `models.py`, a `.sql` file, `erdify-layout.json` or
 `pyproject.toml` changes; override `files` for other names. Deleting a file does not
 trigger pre-commit hooks, so also run `erdify-studio check` (or
 `pre-commit run --all-files`) in CI.
+
+## dbt projects
+
+Studio reads a dbt project from `target/manifest.json` (see
+[Configuration](../configuration.md#dbt-projects)), which usually isn't committed. So
+let dbt write it first; in GitHub Actions, as the last steps of the job above:
+
+```yaml
+      - run: pip install erdify-studio dbt-postgres   # your dbt adapter
+      - run: dbt deps                                 # if the project uses packages
+      - run: dbt parse                                # writes target/manifest.json
+      - run: erdify-studio check target/manifest.json
+```
+
+`dbt parse` needs a profile (`profiles.yml`), but no working credentials or database.
+The profile's schema doesn't matter, unless you set `group_by = "schema"`.
+
+With `export_dir` set, use a `target/catalog.json` both where you export and in CI, or
+in neither: `dbt docs generate` writes it, studio takes columns and types from it, and
+the SVGs show them. The job above has none. `dbt parse` doesn't delete an old one on
+your machine, so delete it yourself before you export or Save.
+
+The `erdify-studio-check` hook can't run dbt: it would check a manifest that is missing
+or older than your models. For pre-commit, use a local hook that runs both, with dbt and
+erdify-studio installed in the active environment:
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: erdify-studio-check-dbt
+        name: Check erdify-studio layout is up to date (dbt)
+        entry: sh -c 'dbt parse --quiet && erdify-studio check target/manifest.json'
+        language: system
+        pass_filenames: false
+        files: ^(models|seeds|snapshots)/|(^|/)(erdify-layout\.json|pyproject\.toml|dbt_project\.yml)$
+```
