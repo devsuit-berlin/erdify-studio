@@ -14,10 +14,11 @@ The diagram colours have their own table, `[tool.erdify-studio.colors]`: see
 Python module; [dbt tables](#dbt-projects) are grouped by folder.
 
 Entities are keyed in the layout file by `schema.table` (or `table`), so renaming a class
-keeps its position; same-name tables in different schemas get their own key. Entities that would share a key (same-name classes in different modules, or two
-classes of one table) are keyed by erdify's entity name instead, e.g.
-`billing.models.Address`; when such a namesake appears later, the first one's key changes
-once. Enums are keyed `enum:<name>`.
+keeps its position; same-name tables in different schemas get their own key. Entities
+that would share a key (same-name classes in different modules, or two classes of one
+table) are keyed by erdify's entity name instead, e.g. `billing.models.Address`; when
+such a namesake appears later, the first one's key changes once. Enums are keyed
+`enum:<name>`.
 
 ### dbt projects
 
