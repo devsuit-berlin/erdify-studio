@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - erdify 1.11 or newer is required (was 1.9) (#99, #100).
+- `group_by = "auto"` groups dbt tables by the top folder of the model, seed or snapshot
+  (`marts`), or by the source (`raw`), instead of putting them all in `_default`. With a
+  dbt layout saved with 0.2.2, `check` fails once: run `place --auto`, which keeps the
+  overview's positions and places the group diagrams anew, then `export` if you commit
+  SVGs (#100).
 - While the canvas is open, erdify's notes and warnings are printed when they are new,
   not again on every reload (#99).
 - Docs: how to check a dbt project in CI and with pre-commit, and why a leftover

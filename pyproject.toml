@@ -25,7 +25,7 @@ classifiers = [
     "Topic :: Software Development :: Documentation",
 ]
 # 1.11.0: the public API studio builds on, including load_project(quiet=True) with
-# Project.messages and DbtManifestError.
+# Project.messages, DbtManifestError and EntityInfo.group.
 dependencies = ["erdify>=1.11.0,<2"]
 
 [project.optional-dependencies]

@@ -34,7 +34,7 @@ No Node, no database, no browser engine needed.
 ## ✨ Features
 
 - 🖱️ **Drag & Drop Canvas** - Arrange the diagrams in your browser; the edges follow, Ctrl/⌘+S saves, Download SVG grabs the diagram on screen
-- 🗂️ **Group Diagrams** - An overview plus one diagram per schema, Django app or module, linked by foreign boxes
+- 🗂️ **Group Diagrams** - An overview plus one diagram per schema, Django app, module or dbt folder, linked by foreign boxes
 - 💾 **Layout in Git** - One JSON file next to your code, keyed by `schema.table` (dbt: the model name, whatever the target's schema), so renaming a class keeps its position
 - ✅ **Drift Check** - `erdify-studio check` fails CI/pre-commit when a table has no position or the layout holds stale entries
 - 📍 **Auto-Place** - `place --auto` puts new tables next to related ones and never moves a placed box

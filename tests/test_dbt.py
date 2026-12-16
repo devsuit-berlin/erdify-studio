@@ -8,11 +8,17 @@ from typing import Any
 import erdify
 import pytest
 
-from erdify_studio import DEFAULT_GROUP, _server, entity_groups, entity_keys
+from erdify_studio import DEFAULT_GROUP, GroupBy, _server, entity_groups, entity_keys
 from erdify_studio._export import build_studio
 from erdify_studio.cli import _load, main
 
 KEYS = {"dim_customer.v1", "dim_customer.v2", "fct_order", "raw.customers"}
+GROUPS = {
+    "dim_customer.v1": "marts",
+    "dim_customer.v2": "marts",
+    "fct_order": DEFAULT_GROUP,  # directly in models/
+    "raw.customers": "raw",
+}
 
 
 def _node(kind: str, name: str, schema: str, **extra: Any) -> dict[str, Any]:
@@ -57,13 +63,16 @@ def _manifest(schema: str) -> str:
                         "model",
                         "dim_customer",
                         schema,
+                        path=f"marts/customers/dim_customer_v{v}.sql",
                         alias=f"dim_customer_v{v}",
                         version=v,
                         latest_version=2,
                     )
                     for v in (1, 2)
                 },
-                "model.shop.fct_order": _node("model", "fct_order", schema, alias="fct_order"),
+                "model.shop.fct_order": _node(
+                    "model", "fct_order", schema, path="fct_order.sql", alias="fct_order"
+                ),
                 "test.shop.a": _relationship("customer_id", "ref('dim_customer', v=2)", customer),
                 "test.shop.b": _relationship("raw_id", "source('raw', 'customers')", source),
             },
@@ -93,14 +102,37 @@ def test_keys_are_erdifys_entity_names(tmp_path: Path) -> None:
     assert entity_keys(project.entities) == {key: key for key in KEYS}
 
 
-def test_auto_does_not_group_by_schema(tmp_path: Path) -> None:
-    project = erdify.load_project(_project(tmp_path), strict=True)
-    assert entity_groups(project.entities, "auto") == dict.fromkeys(KEYS, DEFAULT_GROUP)
+@pytest.mark.parametrize("schema", ["analytics", "dbt_jane"])
+def test_auto_groups_by_folder_and_source(tmp_path: Path, schema: str) -> None:
+    project = erdify.load_project(_project(tmp_path, schema), strict=True)
+    assert entity_groups(project.entities, "auto") == GROUPS
 
 
 def test_an_explicit_group_by_schema_is_kept(tmp_path: Path) -> None:
     project = erdify.load_project(_project(tmp_path), strict=True)
     assert entity_groups(project.entities, "schema") == dict.fromkeys(KEYS, "analytics")
+
+
+@pytest.mark.parametrize("group_by", ["app", "module"])
+def test_a_dbt_table_has_no_app_or_module(tmp_path: Path, group_by: GroupBy) -> None:
+    project = erdify.load_project(_project(tmp_path), strict=True)
+    assert entity_groups(project.entities, group_by) == dict.fromkeys(KEYS, DEFAULT_GROUP)
+
+
+def test_a_layout_of_0_2_2_keeps_its_overview(tmp_path: Path) -> None:
+    """0.2.2 had every dbt table in ``_default``: the groups are placed anew, once."""
+    manifest = _project(tmp_path)
+    overview = {key: [i * 500, 40] for i, key in enumerate(sorted(KEYS))}
+    layout = tmp_path / "erdify-layout.json"
+    layout.write_text(
+        json.dumps({"version": 1, "diagrams": {"_default": overview, "_overview": overview}})
+    )
+    assert main(["check", str(manifest)]) == 1
+    assert main(["place", "--auto", str(manifest)]) == 0
+    assert main(["check", str(manifest)]) == 0
+    diagrams = json.loads(layout.read_text())["diagrams"]
+    assert diagrams["_overview"] == overview
+    assert set(diagrams) == {"_overview", *GROUPS.values()}
 
 
 def test_a_layout_and_its_svgs_fit_every_developers_schema(

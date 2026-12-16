@@ -75,9 +75,10 @@ def entity_groups(entities: Mapping[str, EntityInfo], group_by: GroupBy) -> dict
     """Map every entity name to the group diagram it belongs to.
 
     ``auto`` decides per entity: its schema, else its Django app, else its module.
-    A dbt table's schema doesn't count there (see ``entity_key``). An entity without
-    a value goes to ``DEFAULT_GROUP``. ``none`` gives no groups (an empty mapping):
-    the overview is the only diagram.
+    A dbt table's schema doesn't count there (see ``entity_key``): its group is
+    ``EntityInfo.group``, the top folder of a model, seed or snapshot, or the source.
+    An entity without a value goes to ``DEFAULT_GROUP``. ``none`` gives no groups (an
+    empty mapping): the overview is the only diagram.
 
     Raises:
         LayoutError: A group value is a reserved diagram name.
@@ -104,7 +105,7 @@ def _group_value(entity: EntityInfo, group_by: GroupBy) -> str | None:
     if group_by == "module":
         return entity.module
     if _is_dbt(entity):
-        return None  # its schema differs per developer, and it has no app or module
+        return entity.group  # its schema differs per developer
     return entity.schema or entity.app or entity.module
 
 

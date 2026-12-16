@@ -11,9 +11,10 @@ The diagram colours have their own table, `[tool.erdify-studio.colors]`: see
 [Diagram colours](#diagram-colours).
 
 `group_by = "auto"` picks, per entity, its database schema, else its Django app, else its
-Python module. Entities are keyed in the layout file by `schema.table` (or `table`), so
-renaming a class keeps its position; same-name tables in different schemas get their
-own key. Entities that would share a key (same-name classes in different modules, or two
+Python module; [dbt tables](#dbt-projects) are grouped by folder.
+
+Entities are keyed in the layout file by `schema.table` (or `table`), so renaming a class
+keeps its position; same-name tables in different schemas get their own key. Entities that would share a key (same-name classes in different modules, or two
 classes of one table) are keyed by erdify's entity name instead, e.g.
 `billing.models.Address`; when such a namesake appears later, the first one's key changes
 once. Enums are keyed `enum:<name>`.
@@ -26,9 +27,15 @@ it usually differs per developer and in CI. Studio therefore doesn't use it:
 
 - Entities are keyed and titled by erdify's entity name: `dim_customer`,
   `dim_customer.v2` for a versioned model, `raw.customers` for a source.
-- `group_by = "auto"` puts every dbt table in the `_default` group; `"none"` leaves only
-  the overview. An explicit `group_by = "schema"` still groups by schema, so its group
-  diagrams only fit manifests written with the same `dbt --target`.
+- `group_by = "auto"` groups by folder: a model, seed or snapshot by its top folder
+  (`models/marts/finance/fct_order.sql` → `marts`), a source by its name (`raw`). A file
+  directly in `models/`, `seeds/` or `snapshots/` goes to the `_default` group. A folder
+  and a source of the same name share a group. With `export_dir` set, names that differ
+  only in case or punctuation (`google-ads`, `google_ads`) are an error, see
+  [Export SVGs](usage/export.md).
+- `group_by = "none"` leaves only the overview. An explicit `group_by = "schema"` still
+  groups by schema, so its group diagrams only fit manifests written with the same
+  `dbt --target`.
 
 `target/` is usually not committed, so run `dbt parse` before `erdify-studio check` in
 CI. When `target/catalog.json` exists (`dbt docs generate` writes it), all columns and
