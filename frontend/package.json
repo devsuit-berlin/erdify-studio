@@ -14,16 +14,16 @@
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "5.3.1",
-    "@nuxt/ui": "4.13.1",
+    "@nuxt/ui": "4.13.3",
     "tailwindcss": "4.3.5",
-    "vue": "3.5.47"
+    "vue": "3.5.48"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "1.2.165",
-    "@types/node": "26.6.11",
-    "@vitejs/plugin-vue": "6.1.1",
+    "@iconify-json/lucide": "1.2.169",
+    "@types/node": "26.6.12",
+    "@vitejs/plugin-vue": "6.1.2",
     "typescript": "6.0.3",
-    "vite": "8.4.2",
-    "vue-tsc": "3.4.1"
+    "vite": "8.4.5",
+    "vue-tsc": "3.4.4"
   }
 }
